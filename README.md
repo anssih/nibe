@@ -216,6 +216,8 @@ To pick the registers in a terminal UI, with a toggle per register:
 nibe-cli log-set-edit F1155 -o LOG.SET
 ```
 
+After a reboot the pump drops the high-word slot of some 32 bit registers: the slot is marked unused (`0xFFFF`) or missing. Such incomplete registers are skipped, unless they are marked `low_word_sufficient` (see below), in which case the low word alone is used whatever the high-word slot contains.
+
 ## Disclaimer
 
 Nibe is registered mark of NIBE Energy Systems.
@@ -270,6 +272,10 @@ python3 -m nibe.console_scripts.convert_csv
 ### 3. Verify JSON files
 
 Verify that conversion was successful and required lines correctly appeared in the json files. If some modifications are required you need to edit `extensions.json` to fix these. Do not edit source CSV files.
+
+For `u32` registers on F series pumps `extensions.json` can set:
+- `low_word_sufficient`: valid values fit in the low 16 bit word (`0..65534`). `LOG.SET` broadcasts then use only the low word.
+- `f_series_word_collision`: a separate register exists at `address + 1`, so the second word of a direct read is not the high word. Direct reads then use only the low word. Requires `low_word_sufficient`, and word swap (48852) to be enabled.
 
 ### 4. Submit PR
 

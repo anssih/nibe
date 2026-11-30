@@ -54,6 +54,9 @@ class Coil:
             - min: Coil raw min value (used for validation)
             - max: Coil raw max value (used for validation)
             - nature: Coil class to indicate if this is (total, total_increasing, measurement, measurement_angle)
+            - low_word_sufficient: Valid values of a u32 coil fit in the low 16-bit word (0..65534)
+            - f_series_word_collision: Second word of a direct read comes from register address + 1,
+              only the low word can be used (requires low_word_sufficient)
         """
 
         assert isinstance(address, int), "Address must be defined"
@@ -67,6 +70,15 @@ class Coil:
         self.size = size
         self.factor = factor
         self.is_writable = write
+        self.low_word_sufficient = kwargs.pop("low_word_sufficient", False)
+        self.f_series_word_collision = kwargs.pop("f_series_word_collision", False)
+
+        assert (
+            not self.low_word_sufficient or size == "u32"
+        ), f"low_word_sufficient requires u32 coil {name}"
+        assert (
+            not self.f_series_word_collision or self.low_word_sufficient
+        ), f"f_series_word_collision requires low_word_sufficient on coil {name}"
 
         if "mappings" in kwargs:
             mappings = kwargs.pop("mappings")
